@@ -31,15 +31,15 @@ public class UserAvatarController(UserAvatarCommandService avatarCommandService)
     /// <summary>A little over the largest picture, for the multipart envelope.</summary>
     private const long MaxRequestBytes = UserAvatar.MaxSizeBytes + 16 * 1024;
 
-    /// <summary>Gets the profile picture (the image itself). 404 when the user has none.</summary>
+    /// <summary>Gets the profile picture (the image itself). 204 when the user has none: that is a normal state.</summary>
     [HttpGet]
     [SwaggerOperation(Summary = "Get my profile picture", OperationId = "GetMyAvatar")]
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK, "image/jpeg", "image/png", "image/webp")]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> GetMyAvatar()
     {
         var avatar = await avatarCommandService.FindAsync(User.GetUserId());
-        if (avatar is null) return NotFound();
+        if (avatar is null) return NoContent();
 
         Response.Headers.CacheControl = "private, no-cache";
         return new FileContentResult(avatar.Content, avatar.ContentType)
